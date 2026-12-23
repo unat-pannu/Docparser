@@ -1,0 +1,1 @@
+<config env="prod"><server><host>db.internal</host><port>5432</port></server><features><debug>false</debug><retries>3</retries></features></config>

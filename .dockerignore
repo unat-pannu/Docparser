@@ -1,0 +1,7 @@
+__pycache__
+uploads
+samples
+samples_defence
+tests
+*.zip
+.git

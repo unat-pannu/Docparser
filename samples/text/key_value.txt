@@ -1,0 +1,7 @@
+Passenger: Ravi Verma
+Flight: AI-505
+From: BLR
+To: DEL
+Departure: 2024-06-01 06:45
+Seat = 14C
+Fare (INR): 5,640

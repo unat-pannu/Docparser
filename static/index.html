@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Parser</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--bd:#d6dde3;--ac:#009CDE;--acd:#0079ab;--tint:#eaf7fd;--tint2:#f5fbfe;
+ --ok:#0079ab;--wn:#0079ab;--er:#111;--wnbg:#eaf7fd}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+h2{font-size:24px;margin:0 0 4px}h3{font-size:18px;margin:0 0 8px}
+.lead{margin:0 0 18px;color:var(--mu);font-size:15px;max-width:780px}
+.mu{color:var(--mu)}.err{color:var(--er);font-weight:600}.sp{flex:1}.hide{display:none!important}
+button,select,input{font:inherit;color:var(--tx)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* header */
+header{display:flex;align-items:center;gap:20px;padding:0 28px;height:64px;background:#fff;border-bottom:3px solid var(--ac);position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--ac);color:#fff;font-size:15px;font-weight:700}
+nav{display:flex;gap:6px;margin-left:16px;height:100%}
+nav button{background:none;border:0;padding:0 18px;font-size:16px;font-weight:600;color:var(--mu);cursor:pointer;border-bottom:4px solid transparent;margin-bottom:-3px}
+nav button:hover{color:var(--tx)}nav button.on{color:var(--tx);border-bottom-color:var(--ac)}
+#who{font-size:14px;color:var(--tx);background:var(--tint);padding:4px 12px;border-radius:99px;font-weight:600}
+main{padding:28px;max-width:1360px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:22px;margin-bottom:20px}
+/* controls */
+input,select{background:#fff;border:1.5px solid var(--bd);border-radius:8px;padding:8px 11px;min-height:38px}
+input:hover,select:hover{border-color:#9aa7b1}input:focus,select:focus{border-color:var(--ac)}
+.btn{background:var(--ac);color:#fff;border:1.5px solid var(--ac);border-radius:8px;padding:8px 18px;min-height:38px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--acd);border-color:var(--acd)}
+.btn.sec{background:#fff;color:var(--tx);border-color:var(--bd)}.btn.sec:hover{border-color:var(--ac);color:var(--acd);background:var(--tint2)}
+.btn.dg{background:#fff;color:var(--tx);border-color:var(--bd)}.btn.dg:hover{border-color:#111;background:#111;color:#fff}
+.btn.sm{padding:3px 12px;min-height:30px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+/* login */
+#login{max-width:400px;margin:11vh auto;padding:34px;border-top:5px solid var(--ac);box-shadow:0 8px 30px #0001}
+#login .brand{margin-bottom:10px}#login p{margin:0 0 18px;color:var(--mu)}
+#login label{display:block;font-weight:600;font-size:14px}#login input{width:100%;margin:6px 0 16px}
+#lmsg:not(:empty){background:#f2f2f2;border-left:4px solid #111;padding:9px 12px;border-radius:6px;margin-bottom:14px}
+#lgo{width:100%;min-height:44px;font-size:16px}
+/* steps */
+.steps{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 20px;padding:0;list-style:none;counter-reset:s}
+.steps li{flex:1;min-width:220px;display:flex;gap:12px;align-items:center;background:var(--tint2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;counter-increment:s}
+.steps li::before{content:counter(s);display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700}
+/* upload */
+.drop{border:2.5px dashed var(--ac);border-radius:12px;background:var(--tint2);padding:36px 20px;text-align:center;cursor:pointer;font-size:19px;font-weight:600}
+.drop::before{content:"⬆";display:grid;place-items:center;width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:var(--ac);color:#fff;font-size:26px}
+.drop:hover,.drop.hv{background:var(--tint);border-style:solid}
+.drop .mu{display:block;margin-top:6px;font-size:14px;font-weight:400}
+#rej:not(:empty){margin-top:16px;border:1.5px solid #111;border-radius:10px;padding:10px 16px}
+#rej p{margin:0}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;border:1.5px solid var(--ac);white-space:nowrap}
+.pill::before{font-weight:700}
+.pill.done{background:var(--ac);color:#fff}.pill.done::before{content:"✓"}
+.pill.issues{background:#fff;color:var(--acd)}.pill.issues::before{content:"!"}
+.pill.failed{background:#111;border-color:#111;color:#fff}.pill.failed::before{content:"✕"}
+.pill.processing,.pill.queued{background:var(--tint);color:var(--acd)}
+.pill.processing::before{content:"⟳";display:inline-block;animation:sp 1s linear infinite}.pill.queued::before{content:"…"}
+@keyframes sp{to{transform:rotate(360deg)}}
+ul.is{margin:6px 0 0;padding-left:20px;color:var(--acd);font-size:13px}
+/* tables */
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e6ebef;vertical-align:top;white-space:nowrap}
+th{position:sticky;top:0;background:#fff;z-index:2;font-size:13px;color:var(--tx);font-weight:700;border-bottom:2px solid var(--ac)}
+th.s{cursor:pointer}th.s:hover{color:var(--acd)}
+tbody tr:hover td{background:var(--tint2)}
+tr.rv td{background:var(--tint)}tr.rv td:first-child{box-shadow:inset 4px 0 var(--ac)}
+td[title]{width:30px;text-align:center;font-size:18px;color:var(--acd)}
+td.msg{white-space:normal;max-width:560px}
+.wrap{overflow:auto;max-height:66vh;border:1px solid var(--bd);border-radius:10px;margin-top:4px}
+th input{width:100%;min-width:72px;font-size:12px;padding:3px 7px;min-height:28px;margin-top:5px;font-weight:400}th .r{display:flex;gap:4px}
+/* data toolbar */
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar label{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+#tbl{min-width:240px;font-weight:600}#q{min-width:260px}
+#cnt{font-weight:600;color:var(--tx)}
+.legend{margin:12px 0 0;font-size:13px;color:var(--mu)}.legend b{color:var(--acd)}
+/* modal */
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;z-index:20}
+.modal .card{width:min(560px,92vw);max-height:88vh;overflow:auto;margin:0;padding:0 22px 22px;border:0;box-shadow:0 20px 60px #0005}
+.modal .card>h3{margin:0 -22px;padding:16px 22px;background:var(--ac);color:#fff;font-size:19px}
+.modal .card>p{margin:14px 0 0;background:var(--tint);border-left:4px solid var(--ac);padding:9px 12px;border-radius:6px;font-size:14px}
+.modal label{display:block;font-size:13px;font-weight:600;color:var(--tx);margin-top:14px}.modal input{width:100%;margin-top:5px;font-weight:400}
+@media(max-width:760px){header{padding:0 14px;gap:8px}main{padding:14px}.brand span:last-child{display:none}nav{margin-left:0}nav button{padding:0 10px;font-size:15px}#who{display:none}}
+</style></head><body>
+
+<section id="login" class="card hide">
+<div class="brand"><span class="logo">DP</span><span>Document Parser</span></div>
+<p>Log in to upload documents and view the data.</p>
+<div id="lmsg" class="err"></div>
+<label>Username<input id="lu" autocomplete="username"></label>
+<label>Password<input id="lp" type="password" autocomplete="current-password"></label>
+<button class="btn" id="lgo">Log in</button></section>
+
+<div id="app" class="hide">
+<header><div class="brand"><span class="logo">DP</span><span>Document Parser</span></div>
+<nav><button data-t="up">Upload files</button><button data-t="db">View data</button></nav>
+<span class="sp"></span><span id="who"></span><button class="btn sec sm" id="out">Log out</button></header>
+<main>
+<div id="t-up" class="hide">
+ <h2>Upload files</h2>
+ <p class="lead">Add your documents and the app reads them, creates the table columns for you and saves the data. Anything missing or wrong is flagged so you can fix it.</p>
+ <ol class="steps"><li><span><b>Add files</b><br><span class="mu">Several at once is fine</span></span></li><li><span><b>Watch the status</b><br><span class="mu">Each file shows its progress</span></span></li><li><span><b>Fix flagged items</b><br><span class="mu">Open View data and look for ⚠</span></span></li></ol>
+ <div class="card"><div class="drop" id="drop">Drag and drop files here, or click to choose<span class="mu">Word (.doc, .docx) · PDF · Excel (.xlsx, .xls) · CSV / TSV · XML · JSON · Text</span></div>
+ <input type="file" id="pick" multiple hidden><div id="rej"></div></div>
+ <div class="card"><h3>Your files</h3><div class="wrap"><table><thead><tr><th>File</th><th>Status</th><th>What happened</th><th></th></tr></thead><tbody id="files"></tbody></table></div></div>
+</div>
+<div id="t-db" class="hide">
+ <h2>View data</h2>
+ <p class="lead">Pick a table, then search or filter to find what you need. Rows marked ⚠ need a quick check.</p>
+ <div class="card">
+  <div class="bar"><label>Table <select id="tbl" aria-label="Choose a table"></select></label><input id="q" placeholder="🔍  Search everything…" aria-label="Search all fields">
+  <label>Show <select id="st" aria-label="Which rows to show"><option value="">All rows</option><option value="needs_review">Needs review ⚠</option><option value="ok">Valid only</option></select></label>
+  <button class="btn sec sm" id="clr">Clear filters</button><span class="sp"></span><span id="cnt"></span>
+  <button class="btn admin" id="add">+ Add row</button></div>
+  <div class="wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div class="bar" style="margin:14px 0 0"><button class="btn sec sm" id="pv">‹ Previous</button><span id="pg" class="mu"></span><button class="btn sec sm" id="nx">Next ›</button></div>
+  <p class="legend"><b>⚠</b> = needs review (hover over it to see why). Click a column name to sort. Use the small boxes under each name to filter.</p>
+ </div></div>
+</main></div>
+<div id="modal" class="modal hide"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let me=null,tables=[],cur=null,page=1,sort=null,dir='asc',filters={},timer=null,tab='up';
+async function api(p,o={}){const r=await fetch('/api'+p,{method:o.method||'GET',headers:{...(o.body&&!(o.body instanceof FormData)?{'Content-Type':'application/json'}:{}),...(o.poll?{'X-Poll':'1'}:{})},body:o.body instanceof FormData?o.body:o.body&&JSON.stringify(o.body)});
+ const j=await r.json().catch(()=>({}));if(r.status===401&&p!=='/login'){showLogin(j.error||'Please log in.');throw 0}if(!r.ok){if(p==='/login'){$('#lmsg').textContent=j.error;throw 0}alert(j.error||'Request failed');throw 0}return j}
+function showLogin(m){me=null;clearTimeout(timer);$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lmsg').textContent=m||''}
+async function enter(u){me=u;$('#login').classList.add('hide');$('#app').classList.remove('hide');$('#who').textContent=`${u.user} (${u.role==='admin'?'full access':'view only'})`;
+ document.querySelectorAll('.admin').forEach(e=>e.classList.toggle('hide',u.role!=='admin'));
+ document.querySelector('[data-t=up]').classList.toggle('hide',u.role!=='admin');go(u.role==='admin'?'up':'db')}
+function go(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('#t-up').classList.toggle('hide',t!=='up');$('#t-db').classList.toggle('hide',t!=='db');if(t==='up')loadFiles();else loadTables()}
+$('#lgo').onclick=async()=>{try{enter(await api('/login',{method:'POST',body:{username:$('#lu').value,password:$('#lp').value}}));$('#lp').value=''}catch(e){if(e===0)return}};
+$('#lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgo').click()});$('#lu').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lp').focus()});
+$('#out').onclick=async()=>{await api('/logout',{method:'POST'});showLogin('You have been logged out.')};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+
+/* ---- upload ---- */
+const drop=$('#drop');drop.onclick=()=>$('#pick').click();$('#pick').onchange=e=>send(e.target.files);
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('hv')};drop.ondragleave=()=>drop.classList.remove('hv');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('hv');send(e.dataTransfer.files)};
+async function send(list){if(!list.length)return;const fd=new FormData();[...list].forEach(f=>fd.append('files',f));$('#pick').value='';
+ drop.firstChild.textContent='Uploading '+list.length+' file(s)…';
+ try{const j=await api('/upload',{method:'POST',body:fd});
+  $('#rej').innerHTML=j.rejected.length?'<p class="err"><b>These files were not accepted. Please check them and try again:</b></p><ul class="is" style="color:var(--er)">'+j.rejected.map(r=>`<li>${esc(r.filename)}: ${esc(r.error)}</li>`).join('')+'</ul>':'';}
+ catch(e){if(e!==0)throw e}
+ drop.firstChild.textContent='Drag and drop files here, or click to choose';loadFiles()}
+async function loadFiles(){if(tab!=='up')return;const j=await api('/files',{poll:true});
+ $('#files').innerHTML=j.files.map(f=>{const r=f.result,busy=f.state==='queued'||f.state==='processing';
+  let res=esc(f.message||'');if(busy&&f.rows_done)res=f.rows_done+' rows stored so far…';
+  if(r){res+=r.tables.map(t=>`<div class="mu">→ ${esc(t.name)}: ${t.rows} rows${t.created?' (new table)':''}${t.new_columns.length&&!t.created?', new columns: '+esc(t.new_columns.join(', ')):''}</div>`).join('');
+   if(r.issues.length)res+='<ul class="is">'+r.issues.map(i=>`<li>${esc(i.table)}${i.where&&i.where.row?' row '+i.where.row:''}: ${esc(i.message)}</li>`).join('')+'</ul>'}
+  return `<tr><td>${esc(f.filename)}<div class="mu">${f.kind||''} · ${(f.size/1024).toFixed(1)} KB</div></td><td><span class="pill ${f.state}">${esc(f.status)}</span></td><td class="msg ${f.state==='failed'?'err':''}">${res}</td>
+  <td>${busy?'':`<button class="btn sec sm" onclick="fa('${f.id}','retry')">Retry</button> <button class="btn dg sm" onclick="fa('${f.id}','del')">Delete</button>`}</td></tr>`}).join('')||'<tr><td colspan=4 class="mu">No files yet. Add files above to get started.</td></tr>';
+ clearTimeout(timer);if(j.files.some(f=>f.state==='queued'||f.state==='processing'))timer=setTimeout(loadFiles,1200)}
+async function fa(id,a){if(a==='del'){if(!confirm('Delete this file and every row it added to the database?'))return;await api('/files/'+id,{method:'DELETE'})}else await api('/files/'+id+'/retry',{method:'POST'});loadFiles()}
+
+/* ---- database ---- */
+async function loadTables(){const j=await api('/tables');tables=j.tables;const keep=cur&&cur.id;
+ $('#tbl').innerHTML=tables.map(t=>`<option value="${t.id}">${esc(t.name)} (${t.row_count})</option>`).join('');
+ if(!tables.length){cur=null;$('#th').innerHTML='';$('#tb').innerHTML='<tr><td class="mu">No data yet. Upload files to create tables (needs full access).</td></tr>';$('#cnt').textContent='';return}
+ if(keep&&tables.some(t=>t.id===keep))$('#tbl').value=keep;pick()}
+function pick(){cur=tables.find(t=>t.id===$('#tbl').value);page=1;sort=null;filters={};$('#q').value='';$('#st').value='';head();loadRows()}
+function head(){$('#th').innerHTML='<tr>'+(me.role==='admin'?'<th></th>':'')+'<th></th>'+cur.columns.map(c=>`<th class="s" data-c="${c.key}">${esc(c.label)}${sort===c.key?(dir==='asc'?' ▲':' ▼'):''}
+ ${c.type==='text'?`<input data-f="${c.key}" placeholder="filter" onclick="event.stopPropagation()" value="${esc(filters[c.key]||'')}">`:`<div class="r"><input data-f="${c.key}.min" placeholder="min" onclick="event.stopPropagation()" value="${esc(filters[c.key+'.min']||'')}"><input data-f="${c.key}.max" placeholder="max" onclick="event.stopPropagation()" value="${esc(filters[c.key+'.max']||'')}"></div>`}</th>`).join('')+'</tr>';
+ $('#th').querySelectorAll('th.s').forEach(th=>th.onclick=()=>{const c=th.dataset.c;dir=sort===c&&dir==='asc'?'desc':'asc';sort=c;head();loadRows()});
+ let d;$('#th').querySelectorAll('input').forEach(i=>i.oninput=()=>{clearTimeout(d);d=setTimeout(()=>{filters[i.dataset.f]=i.value;page=1;loadRows(true)},350)})}
+const fmt=v=>v==null?'':typeof v==='string'&&/^\d{4}-\d\d-\d\dT00:00:00$/.test(v)?v.slice(0,10):v;
+let rowsCache=[];
+async function loadRows(keepFocus){const p=new URLSearchParams({page,size:50,q:$('#q').value,status:$('#st').value});if(sort){p.set('sort',sort);p.set('dir',dir)}
+ for(const k in filters)if(filters[k])p.set('f.'+k,filters[k]);const j=await api(`/tables/${cur.id}/rows?`+p);rowsCache=j.rows;
+ $('#cnt').textContent=j.total+' row(s)';$('#pg').textContent=`Page ${j.page} of ${Math.max(1,Math.ceil(j.total/j.size))}`;
+ $('#pv').disabled=j.page<=1;$('#nx').disabled=j.page*j.size>=j.total;
+ $('#tb').innerHTML=j.rows.map((r,i)=>`<tr class="${r.status==='needs_review'?'rv':''}">${me.role==='admin'?`<td><button class="btn sec sm" onclick="edit(${i})">Edit</button> <button class="btn dg sm" onclick="del(${i})">Delete</button></td>`:''}
+  <td title="${esc(r.flags.map(f=>f.message).join('\n'))}">${r.flags.length?'⚠':''}</td>${cur.columns.map(c=>`<td>${esc(fmt(r.data[c.key]))}</td>`).join('')}</tr>`).join('')||`<tr><td class="mu">No rows match your search or filters.</td></tr>`}
+$('#tbl').onchange=pick;$('#q').oninput=(()=>{let d;return()=>{clearTimeout(d);d=setTimeout(()=>{page=1;loadRows()},350)}})();$('#st').onchange=()=>{page=1;loadRows()};
+$('#clr').onclick=()=>{filters={};$('#q').value='';$('#st').value='';page=1;head();loadRows()};
+$('#pv').onclick=()=>{page--;loadRows()};$('#nx').onclick=()=>{page++;loadRows()};
+function form(title,r,onsave){const m=$('#modal');m.classList.remove('hide');
+ m.innerHTML=`<div class="card"><h3 style="margin-top:0">${title}</h3>${r&&r.flags.length?'<p style="color:var(--wn)">⚠ '+r.flags.map(f=>esc(f.message)).join('<br>⚠ ')+'</p>':''}
+ ${cur.columns.map(c=>`<label>${esc(c.label)}<input data-k="${c.key}" value="${esc(fmt(r?r.data[c.key]:''))}"></label>`).join('')}
+ <div class="bar" style="margin:16px 0 0"><button class="btn" id="sv">Save</button><button class="btn sec" id="cc">Cancel</button></div></div>`;
+ $('#cc').onclick=()=>m.classList.add('hide');
+ $('#sv').onclick=async()=>{const data={};m.querySelectorAll('input').forEach(i=>data[i.dataset.k]=i.value);try{await onsave(data);m.classList.add('hide');loadRows();loadTablesQuiet()}catch(e){if(e!==0)throw e}}}
+async function loadTablesQuiet(){const j=await api('/tables');tables=j.tables;const v=$('#tbl').value;$('#tbl').innerHTML=tables.map(t=>`<option value="${t.id}">${esc(t.name)} (${t.row_count})</option>`).join('');$('#tbl').value=v}
+$('#add').onclick=()=>cur&&form('Add row',null,d=>api(`/tables/${cur.id}/rows`,{method:'POST',body:{data:d}}));
+const edit=i=>form('Edit row',rowsCache[i],d=>api('/rows/'+rowsCache[i].id,{method:'PUT',body:{data:d}}));
+async function del(i){if(!confirm('Delete this row?'))return;await api('/rows/'+rowsCache[i].id,{method:'DELETE'});loadRows();loadTablesQuiet()}
+
+api('/me',{poll:true}).then(enter).catch(()=>showLogin(''));
+</script></body></html>

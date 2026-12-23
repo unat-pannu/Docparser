@@ -1,0 +1,8 @@
+| Name | Dept | Salary |
+|------|------|--------|
+| Asha Rao | Eng | 40000 |
+| Vikram Shah | HR | 42500 |
+| Neha Gupta | Sales | 45000 |
+| Rahul Iyer | Eng | 47500 |
+| Priya Nair | HR | 50000 |
+| Karan Mehta | Sales | 52500 |

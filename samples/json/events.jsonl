@@ -1,0 +1,7 @@
+{"ts": "2024-05-01T08:00:00", "user": "u1", "action": "login", "ms": 121}
+{"ts": "2024-05-02T08:00:00", "user": "u2", "action": "login", "ms": 122}
+{"ts": "2024-05-03T08:00:00", "user": "u3", "action": "login", "ms": 123}
+{"ts": "2024-05-04T08:00:00", "user": "u4", "action": "login", "ms": 124}
+{"ts": "2024-05-05T08:00:00", "user": "u5", "action": "login", "ms": 125}
+{"ts": "2024-05-06T08:00:00", "user": "u6", "action": "login", "ms": 126}
+{"ts": "2024-05-07T08:00:00", "user": "u7", "action": "login", "ms": 127}

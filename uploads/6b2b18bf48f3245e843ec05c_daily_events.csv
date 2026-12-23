@@ -1,0 +1,31 @@
+Date,Time,Event,Unit,Location,Category,Priority
+2026-11-02,22:05,Supply convoy arrived,3 Coy,Grid 940-648,Logistics,High
+2026-11-02,11:05,Supply convoy arrived,1 Coy,Grid 504-766,Training,High
+2026-11-02,05:05,Routine patrol returned,Logistics Sec,Grid 619-319,Training,Low
+2026-11-02,22:20,Routine patrol returned,Signals Det,Grid 149-174,Logistics,Medium
+2026-11-02,14:05,Radio check completed,3 Coy,Grid 696-159,Training,Low
+2026-11-03,01:20,Supply convoy arrived,3 Coy,Grid 149-174,Routine,Medium
+2026-11-03,12:05,Equipment inspection,3 Coy,Grid 544-528,Logistics,Low
+2026-11-03,16:05,Routine patrol returned,3 Coy,Grid 504-766,Logistics,High
+2026-11-03,18:05,Equipment inspection,1 Coy,Grid 196-474,Training,Low
+2026-11-03,02:40,Training serial started,Medical Sec,Grid 149-174,Security,Medium
+2026-11-04,23:20,Supply convoy arrived,3 Coy,Grid 534-160,Logistics,Low
+2026-11-04,22:40,Visitor entry logged,Signals Det,Grid 534-160,Logistics,
+2026-11-04,16:40,Training serial started,Medical Sec,Grid 431-254,Logistics,Low
+2026-11-04,00:05,Supply convoy arrived,Logistics Sec,Grid 696-159,Routine,High
+2026-11-04,14:40,Routine patrol returned,Logistics Sec,Grid 431-254,Logistics,High
+2026-11-05,08:05,Equipment inspection,Medical Sec,Grid 504-766,Routine,Low
+2026-11-05,23:40,Equipment inspection,3 Coy,Grid 504-766,Training,Low
+2026-11-05,23:05,Supply convoy arrived,Logistics Sec,Grid 192-664,Security,High
+2026-11-05,12:05,Equipment inspection,Logistics Sec,Grid 196-474,Routine,Low
+2026-11-05,02:40,Supply convoy arrived,3 Coy,Grid 196-474,Training,Low
+2026-11-06,00:20,Routine patrol returned,Signals Det,Grid 196-474,Routine,Low
+2026-11-06,21:20,Radio check completed,Logistics Sec,Grid 544-528,Training,High
+2026-11-06,14:20,Routine patrol returned,Engr Det,Grid 940-648,Training,Low
+2026-11-06,15:05,Radio check completed,Signals Det,Grid 504-766,Security,Medium
+2026-11-06,12:05,Supply convoy arrived,1 Coy,Grid 171-346,Routine,Low
+2026-11-07,23:40,Radio check completed,3 Coy,Grid 149-174,Training,Low
+2026-11-07,22:20,Supply convoy arrived,Signals Det,Grid 138-188,Security,Low
+2026-11-07,05:05,Equipment inspection,Logistics Sec,Grid 138-188,Security,Medium
+2026-11-07,23:05,Equipment inspection,3 Coy,Grid 619-319,Training,Low
+2026-11-07,10:05,Radio check completed,Medical Sec,Grid 696-159,Security,Low
